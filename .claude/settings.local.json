@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(rm:*)",
+      "Bash(npm install)",
+      "Bash(npm run dev:*)",
+      "Bash(curl:*)",
+      "Bash(npm run type-check:*)",
+      "Bash(timeout:*)",
+      "Bash(python -m uvicorn:*)",
+      "Bash(venvScripts:*)",
+      "Bash(.\\venv\\Scripts\\python.exe -m uvicorn:*)",
+      "Bash(python:*)",
+      "Bash(time curl:*)",
+      "Bash(cat:*)"
+    ],
+    "deny": []
+  }
+}

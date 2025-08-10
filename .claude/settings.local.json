@@ -12,7 +12,9 @@
       "Bash(.\\venv\\Scripts\\python.exe -m uvicorn:*)",
       "Bash(python:*)",
       "Bash(time curl:*)",
-      "Bash(cat:*)"
+      "Bash(cat:*)",
+      "Bash(git remote add:*)",
+      "Bash(git add:*)"
     ],
     "deny": []
   }

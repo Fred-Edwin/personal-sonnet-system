@@ -4,6 +4,7 @@ Builds on your existing Session 3 code with database persistence and analytics
 """
 from fastapi import FastAPI, HTTPException, BackgroundTasks
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from typing import List, Optional, Dict, Any
 import logging
@@ -680,6 +681,30 @@ async def update_usage_stats(provider: ModelProvider, tokens: int, cost: float):
     usage_stats["provider_usage"][provider_key]["requests"] += 1
     usage_stats["provider_usage"][provider_key]["tokens"] += tokens
     usage_stats["provider_usage"][provider_key]["cost"] += cost
+
+# Mount static files for production deployment
+if os.path.exists("../frontend/.next"):
+    app.mount("/_next", StaticFiles(directory="../frontend/.next"), name="next_static")
+if os.path.exists("../frontend/public"):
+    app.mount("/static", StaticFiles(directory="../frontend/public"), name="public_static")
+
+# Serve frontend index.html for all non-API routes
+from fastapi.responses import FileResponse
+
+@app.get("/{path:path}")
+async def serve_frontend(path: str):
+    """Serve frontend for all non-API routes"""
+    # Don't intercept API routes
+    if path.startswith("api/") or path.startswith("health") or path.startswith("docs") or path.startswith("openapi"):
+        raise HTTPException(status_code=404, detail="Not found")
+    
+    # Try to serve the Next.js index.html
+    index_path = "../frontend/.next/server/pages/index.html"
+    if os.path.exists(index_path):
+        return FileResponse(index_path)
+    
+    # Fallback to basic HTML
+    return FileResponse("../frontend/public/index.html") if os.path.exists("../frontend/public/index.html") else HTTPException(status_code=404)
 
 if __name__ == "__main__":
     import uvicorn
